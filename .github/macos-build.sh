@@ -49,6 +49,6 @@ sudo make install
 cd ../..
 
 python -m pip install --upgrade pip
-python -m pip install cibuildwheel==3.2.1
+python -m pip install cibuildwheel==4.3.5
 
 CIBW_SKIP='pp*' python -m cibuildwheel --platform macos --archs x86_64,arm64,universal2 --output-dir dist

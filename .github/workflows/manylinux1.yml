@@ -11,9 +11,9 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '>=3.9 <3.15'
+        python-version: '>=3.9 <3.16'
     - name: install MeCab
       run: |
         git clone --depth=1 https://github.com/ikegami-yukino/mecab.git
@@ -43,9 +43,9 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '>=3.9 <3.15'
+        python-version: '>=3.9 <3.16'
     - name: build array of wheels
       uses: ./.github/workflows/actions/build-manylinux/
     - name: Upload Wheels
@@ -73,9 +73,9 @@ jobs:
         fetch-depth: 0
         fetch-tags: true
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
-        python-version: '>=3.9 <3.15'
+        python-version: '>=3.9 <3.16'
     - name: Set up QEMU
       id: qemu
       uses: docker/setup-qemu-action@v1

@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.9', '3.10', '3.11', '3.12', '3.13', '3.14', '3.14t', '3.15', '3.15t']
         include:
           - python-version: '3.9'
             py-short: '39'
@@ -28,6 +28,15 @@ jobs:
           - python-version: '3.14'
             py-short: 314
             py-short2: 314
+          - python-version: '3.14t'
+            py-short: '314'
+            py-short2: '314t'
+          - python-version: '3.15'
+            py-short: '315'
+            py-short2: '315'
+          - python-version: '3.15t'
+            py-short: '315'
+            py-short2: '315t'
     env:
       PYTHON: /opt/python/cp${{ matrix.py-short }}-cp${{ matrix.py-short2 }}/bin/python
     steps:

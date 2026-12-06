@@ -38,6 +38,10 @@ fugashi-plus は、主に Windows 対応や MeCab の [ikegami-yukino/mecab](htt
 - **`Tagger` クラスのコンストラクタで、`unidic` / `unidic-lite` パッケージのインストール有無に関わらず、引数に指定されたシステム辞書を利用するよう変更**
   - fugashi 本家では `unidic` / `unidic-lite` パッケージがインストール済みの環境だと、`Tagger` クラスのコンストラクタ引数 (`arg`) に独自にシステム辞書のパスを指定しても、常に `unidic` / `unidic-lite` パッケージ内蔵の UniDic が優先して利用されてしまっていた
   - fugashi-plus では、コンストラクタ引数 (`arg`) の文字列内に `-r` や `-d` オプションが含まれない場合にのみ、`unidic` / `unidic-lite` パッケージに内蔵の UniDic を検出するロジックに変更している
+- **Python 3.14t / 3.15t の free-threaded (nogil) ビルドおよび Python 3.15 に対応**
+  - Cython モジュール (`fugashi/fugashi.pyx`) に `freethreading_compatible=True` を指定しており、free-threaded ビルドの Python 環境でインポートしても GIL が再有効化されない
+  - 通常版 (Python 3.9〜3.15) に加え、Python 3.14t / 3.15t 向けのビルド済み wheel も Linux・macOS・Windows 向けに配布している
+  - MeCab の `Tagger` インスタンス自体はスレッドセーフではないため、マルチスレッド環境ではスレッドごとに独立した `Tagger` インスタンスを作成して利用する前提としている
 - **その他コードのクリーンアップなど**
 
 ## Installation

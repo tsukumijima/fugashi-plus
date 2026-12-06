@@ -1,5 +1,9 @@
 ## NOTE: These tests are written again the 2.1.2 binary distribution of Unidic.
 
+from concurrent.futures import ThreadPoolExecutor
+import sys
+import sysconfig
+
 from fugashi import Tagger, UnidicFeatures17
 import pytest
 
@@ -104,3 +108,22 @@ def test_white_space(text, space, idx):
     nodes = tagger.parseToNodeList(text)
 
     assert nodes[idx].white_space == space
+
+
+def test_free_threaded_gil_remains_disabled():
+    if sysconfig.get_config_var("Py_GIL_DISABLED") != 1:
+        pytest.skip("Not a free-threaded Python build")
+
+    assert sys._is_gil_enabled() is False
+
+
+def test_multithreaded_independent_taggers():
+    text, expected = TOKENIZER_TESTS[1]
+
+    def worker(_):
+        tagger = Tagger()
+        for _ in range(50):
+            assert [str(tok) for tok in tagger(text)] == expected
+
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        list(executor.map(worker, range(4)))
