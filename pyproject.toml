@@ -10,6 +10,8 @@ requires-python = ">=3.9"
 license = "MIT AND BSD-3-Clause"
 license-files = ["LICENSE", "LICENSE.mecab"]
 authors = [{ name = "Paul O'Leary McCann", email = "polm@dampfkraft.com" }]
+maintainers = [{ name = "tsukumi", email = "tsukumijima@users.noreply.github.com" }]
+keywords = ["japanese", "mecab", "morphological-analysis", "tokenizer", "unidic"]
 classifiers = [
   "Environment :: Console",
   "Intended Audience :: Developers",
@@ -17,6 +19,7 @@ classifiers = [
   "Natural Language :: Japanese",
   "Operating System :: POSIX :: Linux",
   "Operating System :: MacOS :: MacOS X",
+  "Operating System :: Microsoft :: Windows",
   "Programming Language :: Cython",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.9",
@@ -31,15 +34,17 @@ classifiers = [
 dynamic = ["version"]
 
 [project.optional-dependencies]
-unidic = ["unidic"]
+unidic = ["unidic", "requests>=2.25.0", "inflate64>=1.0.0"]
 unidic-lite = ["unidic-lite"]
 
 [project.scripts]
 fugashi = "fugashi.cli:main"
 fugashi-info = "fugashi.cli:info"
 fugashi-build-dict = "fugashi.cli:build_dict"
+fugashi-download-unidic = "fugashi.cli:download_unidic_cli"
 
 [project.urls]
+homepage = "https://github.com/tsukumijima/fugashi-plus"
 source = "https://github.com/tsukumijima/fugashi-plus"
 funding = "https://github.com/sponsors/polm"
 

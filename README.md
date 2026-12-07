@@ -5,7 +5,7 @@
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/fugashi-plus)](https://pypi.org/project/fugashi-plus/)
 ![Supported Platforms](https://img.shields.io/badge/platforms-linux%20macosx%20windows-blue)
 
-fugashi-plus は、主に Windows 対応や MeCab の [ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) への移行などコードのメンテナンスを目的とした、[fugashi](https://github.com/polm/fugashi) の派生ライブラリです。
+fugashi-plus は、主に Windows 対応や MeCab の [shogo82148/mecab](https://github.com/shogo82148/mecab) 派生フォークへの移行、free-threaded Python 対応、UniDic ダウンローダー内蔵など、コードのメンテナンスと機能強化を目的とした、[fugashi](https://github.com/polm/fugashi) の派生ライブラリです。
 
 ## Changes in this fork
 
@@ -15,23 +15,28 @@ fugashi-plus は、主に Windows 対応や MeCab の [ikegami-yukino/mecab](htt
 - **Cython モジュールに型ヒント (Type Hints) を追加**
   - fugashi 本家には型ヒントが同梱されておらず、また fugashi はほぼ 100% Cython で書かれているため、Pylance などでのコード補完や型チェックが全く効かない
   - fugashi-plus では Cython モジュールに型ヒントを追加したことで、コード補完や型チェックが効くようになっている
-- **MeCab を現在もメンテナンスが続けられている [ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) に移行**
-  - **オリジナルの Mecab ([taku910/mecab](https://github.com/taku910/mecab)) は、2020 年以降メンテナンスが放棄されている**
-    - 大元の設計から Windows での使用を想定していないようで、Windows のサポートは不十分
-    - fugashi 本家では Windows 向け wheel のみ Windows 向けの修正を施した [chezou/mecab](https://github.com/chezou/mecab) が使われているが、2018 年以降メンテナンスが放棄されている
-  - **一方 [ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) は現在でもメンテナンスが続けられており、Windows 64bit でも比較的容易にビルドできる**
-    - ただし、Visual Studio 2022 (Build Tools v143) では非推奨の一部 C++ 標準ライブラリが削除されている関係で、ビルドに失敗する
-    - このため、GitHub Actions のビルド環境では明示的に Build Tools v142 (Visual Studio 2019 相当) でビルドを行っている
-  - **[ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) に移行することで、UniDic 2.3.0 以降でユーザー辞書のビルドに失敗する問題が修正される**
+- **MeCab を継続メンテナンスされている [shogo82148/mecab](https://github.com/shogo82148/mecab) 系 ([tsukumijima/mecab](https://github.com/tsukumijima/mecab)) に移行**
+  - **オリジナルの MeCab ([taku910/mecab](https://github.com/taku910/mecab)) は、2020年以降メンテナンスが停止している**
+    - fugashi 本家では Windows 向け wheel のみ [chezou/mecab](https://github.com/chezou/mecab) が使われているが、2018年以降更新されていない
+    - 以前の fugashi-plus で利用していた [ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) もアーカイブされ、後継として [shogo82148/mecab](https://github.com/shogo82148/mecab) が案内されている
+  - **[shogo82148/mecab](https://github.com/shogo82148/mecab) は C++17 以降と最新の Visual Studio (Build Tools v143 以降) に対応しており、Windows 64bit でも VS2019 に固定せずにビルドできる**
+  - **UniDic 2.3.0 以降 (3.1.0 を含む) でユーザー辞書のビルドに失敗する問題を根本修正**
     - 参考資料:
       - https://github.com/taku910/mecab/issues/10
+      - https://github.com/taku910/mecab/pull/70
       - https://github.com/polm/fugashi/issues/75
-      - https://ja.stackoverflow.com/a/74219/48588
-      - https://zenn.dev/zagvym/articles/28056236903369
-      - https://qiita.com/CookieBox26/items/a607d9e25f3b18d209ea
-    - 結局 MeCab 側の実装ミスかそれとも UniDic の作成不備かは釈然としないが、UniDic 側の作成不備だとすると 3.1.0 や最新版でも修正されていないのは不可解
-    - [ikegami-yukino/mecab](https://github.com/ikegami-yukino/mecab) ではこの問題を解決する https://github.com/taku910/mecab/pull/70 での修正内容が独自にマージされており、ユーザー辞書のビルドに失敗する問題が修正されている
-    - 上記プルリクエストでの修正を取り込まない場合、巨大な UniDic を手元で再ビルドするか、値決め打ちで UniDic の辞書データのバイナリを書き換えるしかなくなり、どちらの方法も実運用上非常に問題がある
+    - 調査の結果、原因は UniDic 側の不備ではなく、MeCab の辞書コンパイラ (`mecab/src/dictionary.cpp`) にある2つの検証処理の誤りだった
+      1. 接続行列の第1次元は前の単語の右接続 ID 上限 (`matrix.left_size()`)、第2次元は次の単語の左接続 ID 上限 (`matrix.right_size()`) である。それにもかかわらず `dictionary.cpp` が左右を逆に比較していたため、非正方行列の UniDic 2.3.0 以降で失敗していた
+      2. `ContextID::left_size()` と `right_size()` が返すのは ID の種類数ではなく素性キー行数である。等価な複数素性で同一 ID を共有して行列を圧縮する UniDic 3.1.0 では、左右を入れ替えただけの [taku910/mecab#70](https://github.com/taku910/mecab/pull/70) や `ikegami-yukino/mecab` でも失敗していた
+    - [tsukumijima/mecab](https://github.com/tsukumijima/mecab) では2箇所の検証を、`left_ids()` は `[0, matrix.right_size())` の範囲、`right_ids()` は `[0, matrix.left_size())` の範囲に収まるかを確認する値域検査へ修正している。上流の shogo82148/mecab へ取り込まれるまで、fugashi-plus の各 OS wheel は tsukumijima/mecab を使用してビルドしている
+    - これにより、UniDic 2.1.2・2.3.0・3.1.0・3.1.1・202302・202512 のいずれでも、辞書バイナリを加工せずにユーザー辞書をビルドできる
+- **国語研 (NINJAL) 公式 UniDic (2.1.2〜202512, CWJ / CSJ) のダウンローダー API および CLI を内蔵**
+  - `unidic` パッケージ付属の `python -m unidic download` は UniDic 3.1.0 で更新が停止しており、最新版の取得や、プログラムからの冪等な導入を保証する用途には利用しづらい
+  - 2.1.2〜202512 の CWJ (現代書き言葉) と CSJ (日本語話し言葉) に加え、unidic-py のパッチ適用済み 2.3.0 (`cwj-2.3.0+2020-10-08`) とテスト用ダミー辞書 (`blank`) を取得できる
+  - cotonoha の S3 ミラーで配布されている `cwj-3.1.0` (`3.1.0+2021-08-31`) と `cwj-2.3.0+2020-10-08` はミラーから取得し、国語研サーバーへの負荷を抑えている
+  - Python API (`fugashi.download_unidic()`) と CLI (`fugashi-download-unidic`) の両方を備える
+  - `fugashi.download_unidic()` は指定バージョンが配置済みならネットワーク接続せず即座に辞書ディレクトリの `Path` を返すため、起動時や任意のタイミングで呼び出して導入済みであることを保証できる
+  - フル版の Deflate64 圧縮アーカイブでも、標準 `zipfile` へモンキーパッチを当てずに `inflate64` でストリーム展開しつつ CRC32 を検証する。途中切断時の `Range` レジュームや指数バックオフリトライ、一時ディレクトリを用いた差し替えにも対応する
 - **Windows 環境において、システム辞書・ユーザー辞書の保存先パス指定が正常に機能しない問題を修正**
   - fugashi 本家では `GenericTagger` クラス・`build_dictionary()` の両方で MeCab に渡す引数の分割に `shlex.split()` が使われていたが、shlex は Windows パスを正しく解釈しない
   - fugashi-plus では、Windows のみ shlex を使わず独自に引数解析を行うことで、ライブラリユーザー側でワークアラウンドを挟むことなく、正常にシステム辞書・ユーザー辞書の保存先パスを指定できるようにしている
@@ -40,7 +45,7 @@ fugashi-plus は、主に Windows 対応や MeCab の [ikegami-yukino/mecab](htt
   - fugashi-plus では、コンストラクタ引数 (`arg`) の文字列内に `-r` や `-d` オプションが含まれない場合にのみ、`unidic` / `unidic-lite` パッケージに内蔵の UniDic を検出するロジックに変更している
 - **Python 3.14t / 3.15t の free-threaded (nogil) ビルドおよび Python 3.15 に対応**
   - Cython モジュール (`fugashi/fugashi.pyx`) に `freethreading_compatible=True` を指定しており、free-threaded ビルドの Python 環境でインポートしても GIL が再有効化されない
-  - 通常版 (Python 3.9〜3.15) に加え、Python 3.14t / 3.15t 向けのビルド済み wheel も Linux・macOS・Windows 向けに配布している
+  - 通常版 (Python 3.9〜3.15) に加え、Python 3.14t / 3.15t 用のビルド済み wheel も Linux・macOS・Windows 向けに配布している
   - MeCab の `Tagger` インスタンス自体はスレッドセーフではないため、マルチスレッド環境ではスレッドごとに独立した `Tagger` インスタンスを作成して利用する前提としている
 - **その他コードのクリーンアップなど**
 
@@ -50,6 +55,38 @@ fugashi-plus は、主に Windows 対応や MeCab の [ikegami-yukino/mecab](htt
 
 ```bash
 pip install fugashi-plus
+
+# UniDic (2.1.2〜202512, CWJ / CSJ) のダウンローダーと unidic パッケージをまとめて導入する場合
+pip install 'fugashi-plus[unidic]'
+
+# 軽量な UniDic 2.1.2 (unidic-lite) を使う場合
+pip install 'fugashi-plus[unidic-lite]'
+```
+
+### UniDic のダウンロード (CLI / Python API)
+
+`fugashi-plus[unidic]` を導入した環境では、CLI または Python API から最新の UniDic を取得できます。
+
+```bash
+# 最新版 (cwj-202512) を unidic パッケージの dicdir へダウンロード
+fugashi-download-unidic
+
+# フル版や CSJ (話し言葉) を指定してダウンロード
+fugashi-download-unidic --version latest-full
+fugashi-download-unidic --corpus csj --version latest
+
+# 利用可能なバージョン一覧を表示
+fugashi-download-unidic --list
+```
+
+```python
+import fugashi
+
+# 未導入のときだけ最新版 (cwj-202512) をダウンロードし、すでに導入済みなら即座に Path を返す
+dicdir = fugashi.download_unidic()
+
+# 任意のバージョン・コーパス・エディションを指定する例
+dicdir_full = fugashi.download_unidic("latest", corpus="cwj", edition="full")
 ```
 
 下記のドキュメントは、[fugashi](https://github.com/polm/fugashi) 本家のドキュメントを改変なしでそのまま引き継いでいます。  
