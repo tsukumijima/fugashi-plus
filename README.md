@@ -5,7 +5,7 @@
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/fugashi-plus)](https://pypi.org/project/fugashi-plus/)
 ![Supported Platforms](https://img.shields.io/badge/platforms-linux%20macosx%20windows-blue)
 
-fugashi-plus は、主に Windows 対応や MeCab の [shogo82148/mecab](https://github.com/shogo82148/mecab) 派生フォークへの移行、free-threaded Python 対応、UniDic ダウンローダー内蔵など、コードのメンテナンスと機能強化を目的とした、[fugashi](https://github.com/polm/fugashi) の派生ライブラリです。
+fugashi-plus は、主に Windows 対応や MeCab の [shogo82148/mecab](https://github.com/shogo82148/mecab) フォークへの移行、free-threaded Python 対応、UniDic ダウンローダー内蔵など、コードのメンテナンスと機能強化を目的とした、[fugashi](https://github.com/polm/fugashi) の派生ライブラリです。
 
 ## Changes in this fork
 
@@ -36,7 +36,6 @@ fugashi-plus は、主に Windows 対応や MeCab の [shogo82148/mecab](https:/
   - cotonoha の S3 ミラーで配布されている `cwj-3.1.0` (`3.1.0+2021-08-31`) と `cwj-2.3.0+2020-10-08` はミラーから取得し、国語研サーバーへの負荷を抑えている
   - Python API (`fugashi.download_unidic()`) と CLI (`fugashi-download-unidic`) の両方を備える
   - `fugashi.download_unidic()` は指定バージョンが配置済みならネットワーク接続せず即座に辞書ディレクトリの `Path` を返すため、起動時や任意のタイミングで呼び出して導入済みであることを保証できる
-  - フル版の Deflate64 圧縮アーカイブでも、標準 `zipfile` へモンキーパッチを当てずに `inflate64` でストリーム展開しつつ CRC32 を検証する。途中切断時の `Range` レジュームや指数バックオフリトライ、一時ディレクトリを用いた差し替えにも対応する
 - **Windows 環境において、システム辞書・ユーザー辞書の保存先パス指定が正常に機能しない問題を修正**
   - fugashi 本家では `GenericTagger` クラス・`build_dictionary()` の両方で MeCab に渡す引数の分割に `shlex.split()` が使われていたが、shlex は Windows パスを正しく解釈しない
   - fugashi-plus では、Windows のみ shlex を使わず独自に引数解析を行うことで、ライブラリユーザー側でワークアラウンドを挟むことなく、正常にシステム辞書・ユーザー辞書の保存先パスを指定できるようにしている
