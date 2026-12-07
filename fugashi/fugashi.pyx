@@ -9,7 +9,10 @@ import os
 import csv
 import shlex
 import sys
+import threading
 from libc.stdlib cimport malloc, free
+
+_BUILD_DICTIONARY_LOCK = threading.Lock()
 
 # field names can be found in the dicrc file distributed with Unidic or here:
 # https://unidic.ninjal.ac.jp/faq
@@ -435,7 +438,8 @@ def build_dictionary(str args):
     try:
         for ii, arg in enumerate(byte_args):
             argv[ii] = arg
-        return mecab_dict_index(argc, argv)
+        with _BUILD_DICTIONARY_LOCK:
+            return mecab_dict_index(argc, argv)
     finally:
         free(argv)
 

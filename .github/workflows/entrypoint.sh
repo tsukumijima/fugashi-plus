@@ -3,16 +3,17 @@
 set -e
 
 # install MeCab
-# TODO specify the commit used here
-git clone --depth=1 https://github.com/ikegami-yukino/mecab.git
+yum install -y gettext-devel
+git clone --depth=1 --branch main https://github.com/tsukumijima/mecab.git
 cd mecab/mecab
+./autogen.sh
 if [ "$(uname -m)" == "aarch64" ]
 then
     ./configure --enable-utf8-only --build=aarch64-unknown-linux-gnu
 else
     ./configure --enable-utf8-only
 fi
-make
+make -j"$(nproc)"
 make install
 
 # Hack

@@ -5,8 +5,11 @@ X86_TRIPLET=x86_64-apple-macos10.9
 ARM_TRIPLET=arm64-apple-macos11
 
 
-git clone --depth=1 https://github.com/ikegami-yukino/mecab.git
+brew install autoconf automake libtool gettext
+
+git clone --depth=1 --branch main https://github.com/tsukumijima/mecab.git
 cd mecab/mecab
+./autogen.sh
 
 rm -rf src/.libs-arm64 src/.libs-x86_64 src/.libs.combined
 

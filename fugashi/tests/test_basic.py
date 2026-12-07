@@ -1,6 +1,8 @@
 ## NOTE: These tests are written again the 2.1.2 binary distribution of Unidic.
 
 from concurrent.futures import ThreadPoolExecutor
+import os
+import subprocess
 import sys
 import sysconfig
 
@@ -114,7 +116,22 @@ def test_free_threaded_gil_remains_disabled():
     if sysconfig.get_config_var("Py_GIL_DISABLED") != 1:
         pytest.skip("Not a free-threaded Python build")
 
-    assert sys._is_gil_enabled() is False
+    env = os.environ.copy()
+    env.pop("PYTHON_GIL", None)
+    code = (
+        "import sys; "
+        "sys.exit(1) if sys._is_gil_enabled() else None; "
+        "import fugashi; "
+        "sys.exit(2) if sys._is_gil_enabled() else None"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_multithreaded_independent_taggers():

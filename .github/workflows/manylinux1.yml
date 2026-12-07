@@ -16,10 +16,13 @@ jobs:
         python-version: '>=3.9 <3.16'
     - name: install MeCab
       run: |
-        git clone --depth=1 https://github.com/ikegami-yukino/mecab.git
+        sudo apt-get update
+        sudo apt-get install -y autoconf automake libtool gettext
+        git clone --depth=1 --branch main https://github.com/tsukumijima/mecab.git
         cd mecab/mecab
+        ./autogen.sh
         ./configure --enable-utf8-only
-        make
+        make -j"$(nproc)"
         sudo make install
         cd ../..
     - name: build sdist
